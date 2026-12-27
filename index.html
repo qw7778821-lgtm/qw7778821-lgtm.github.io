@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QW Studio — 灵境岛、Silk Web 和我的开源工具</title>
+<meta name="description" content="点开灵境岛，找回刚截的图。用 Silk Web 设计网站和演示稿。QW 的六件开源作品，提供交互演示、Mac 和 Windows 下载及浏览器试用。">
+<link rel="canonical" href="https://qw7778821-lgtm.github.io/">
+<meta property="og:title" content="QW Studio · 六件开源作品"><meta property="og:description" content="从一台没有刘海的 MacBook Air 开始。"><meta property="og:image" content="https://qw7778821-lgtm.github.io/studio.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="word" href="#flow-island">QW<span> Studio</span></a>
+<nav><a href="#flow-island">灵境岛</a><a href="#silk-web">Silk Web</a><a href="#tools">工具</a></nav>
+<a href="https://github.com/qw7778821-lgtm">GitHub ↗</a></header>
+<main>
+<section id="flow-island">
+<h1>灵境岛</h1>
+<p>刚截的图，伸手就能拿到。</p>
+<div class="buttons"><a class="cta" href="https://github.com/qw7778821-lgtm/flow-island/releases/latest">下载灵境岛</a><button data-film="flow-island">观看演示 <span>▶</span></button></div>
+<small>macOS 14+ · Apple 芯片　 /　Windows x64</small>
+<div class="screen">
+<button class="isle" aria-expanded="false" aria-label="展开灵境岛截图演示">
+<img class="pill" src="signal4.png" alt=""><img class="lens" src="lens.png" alt="">
+<span class="shelf"><span>最近截图 <b>⌃</b></span><span class="shots"><img src="light.jpg" alt="台灯"><img src="wave.jpg" alt="浪花"><img src="ink.jpg" alt="曲线海报"></span></span>
+</button>
+<button class="hint">点一下岛，试试看</button>
+</div>
+<a class="source" href="https://github.com/qw7778821-lgtm/flow-island">在 GitHub 查看灵境岛 ↗</a>
+</section>
+<section id="silk-web">
+<div class="copy"><h2>Silk Web</h2><p>“帮我做个灯具网站。”</p><div class="explain">让 AI 从一句话开始，设计网页和可编辑 PPT。</div>
+<div class="buttons"><a class="cta" href="https://github.com/qw7778821-lgtm/silk-web/releases/latest/download/silk-web-skill.zip">下载 Skill</a><button data-film="silk-web">观看演示 <span>▶</span></button></div>
+<div class="links"><a href="https://qw7778821-lgtm.github.io/silk-web/">在线作品选 ↗</a><a href="https://github.com/qw7778821-lgtm/silk-web#快速安装">GitHub 安装指南 ↗</a></div>
+</div>
+<div class="lamp"><button id="switch" aria-pressed="true" aria-label="开关台灯"><img src="lamp.png" loading="lazy" alt="Plissé 折光台灯"></button>
+<div class="swatches" role="group" aria-label="灯罩颜色"><button aria-pressed="true" aria-label="橘红" style="--c:#e34517" data-angle="0"></button><button aria-pressed="false" aria-label="深蓝" style="--c:#385395" data-angle="211"></button><button aria-pressed="false" aria-label="森林绿" style="--c:#387563" data-angle="143"></button></div></div>
+</section>
+<section id="tools"><h2>还有四件小工具。</h2>
+<article id="veil-desktop"><h3>隐墨</h3><p>框一次，遮住多张截图的同一处。</p><div><a href="Veil.html">在线试用</a><button data-film="veil-desktop">演示</button><a href="https://github.com/qw7778821-lgtm/veil-desktop">GitHub ↗</a></div></article>
+<article id="parallax-desktop"><h3>比照</h3><p>拖动中线，找出两版设计的不同。</p><div><a href="Parallax.html">在线试用</a><button data-film="parallax-desktop">演示</button><a href="https://github.com/qw7778821-lgtm/parallax-desktop">GitHub ↗</a></div></article>
+<article id="format-firstaid"><h3>格式急救室</h3><p>复制文件，转动菜单，换个格式。</p><div><a href="https://github.com/qw7778821-lgtm/format-firstaid/releases/latest">下载</a><button data-film="format-firstaid">演示</button><a href="https://github.com/qw7778821-lgtm/format-firstaid">GitHub ↗</a></div></article>
+<article id="shipcheck-skill"><h3>Shipcheck</h3><p>确认发出去的安装包就是测过的那份。</p><div><a href="https://github.com/qw7778821-lgtm/shipcheck-skill/releases/latest">下载</a><button data-film="shipcheck-skill">演示</button><a href="https://github.com/qw7778821-lgtm/shipcheck-skill">GitHub ↗</a></div></article>
+</section>
+</main>
+<footer><div><strong>我是 QW。</strong><p>我的 MacBook Air 没有刘海，灵境岛就从这里开始。<br>如果有一件作品留在了你的桌面，欢迎去它的仓库点颗 Star。</p></div><a href="https://github.com/qw7778821-lgtm">GitHub ↗</a>
+<small>本站用 Silk Web 设计。台灯与海浪来自 AI 生成的概念作品，岛内为示例截图。桌面应用未经 Apple 公证或 Windows 商业签名，请核对下载来源。</small></footer>
+<dialog aria-label="作品演示"><button id="close" aria-label="关闭演示">×</button><video controls playsinline muted></video><a id="project">打开项目 ↗</a></dialog>
+<script src="studio.js"></script>
+</body></html>

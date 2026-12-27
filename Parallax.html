@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data: blob:;connect-src 'none';base-uri 'none';form-action 'none'">
+<title>比照 · Parallax</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f5f2eb;--paper:#191a1c;--gold:#ffb676;--sub:#b0b0ae}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif}
+button,input{font:inherit;color:inherit;accent-color:var(--gold)}
+button{cursor:pointer;border:none;border-radius:30px;padding:11px 18px;background:none;transition:background .2s,transform .2s;white-space:nowrap}
+button:disabled{opacity:.4;cursor:default}button:hover{background:#ffffff16}button:active{transform:scale(.97)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header,nav,footer,.line,.set{display:flex;align-items:center;gap:10px}header{justify-content:space-between;padding:17px clamp(18px,4vw,75px);height:78px}header strong{font-weight:580;font-size:22px;letter-spacing:-.8px}
+header svg{width:34px}.pale{color:#17181b;background:var(--ink);font-weight:620}.pale:hover{background:#fff}
+#source{font-weight:550;background:#323336}#source:hover{background:#434445}
+nav{justify-content:center;gap:18px;padding:14px 8px 8px}.set{background:#101112;padding:4px;gap:0;border-radius:40px}
+.set button{padding:10px 24px;color:#bcbdbd}.set button[aria-pressed=true]{background:#404143;color:#fff}
+#stage{height:calc(100dvh - 264px);min-height:285px;margin:0 4vw;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#stage.large{overflow:auto;justify-content:flex-start;align-items:flex-start}
+#frame{margin:auto;position:relative;flex:none;cursor:ew-resize;touch-action:none;user-select:none;outline:none}
+#frame:focus-visible{outline:1px solid #ffc587;outline-offset:2px}
+#picture{display:block;width:100%;height:100%;box-shadow:0 18px 45px #0002}#hair{position:absolute;pointer-events:none;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 4px #0005}#hair span{position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center;background:#fffffff2;border-radius:50%;box-shadow:0 4px 10px #0003;color:#1e1e21;font-size:24px}
+#inspect{pointer-events:none;position:absolute;top:16px;left:16px;border:1px solid #ffffff33;box-shadow:0 8px 26px #0004;border-radius:13px;background:#171819;display:block;width:232px;height:148px}
+footer{padding:10px 4vw;justify-content:space-between;color:var(--sub);font-size:13px}
+#caption{color:var(--sub);min-height:21px;line-height:1.5;text-align:center;margin:5px 10px 0;font-variant-numeric:tabular-nums}
+#line2{display:flex;gap:14px;justify-content:center;align-items:center;min-height:42px}
+#line2 button,footer button{padding:7px 12px;color:var(--sub)}#line2 button[aria-pressed=true]{color:var(--gold)}
+#level{width:140px;vertical-align:middle}#value{display:inline-block;min-width:38px;font-variant-numeric:tabular-nums}
+#offset{font-family:ui-monospace,monospace;font-size:13px}
+#chips{gap:12px;justify-content:center}#chips span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:23vw}
+#chips button{padding:7px 13px}#chips b{color:var(--gold);margin-right:6px}
+#notice{position:fixed;bottom:102px;left:50%;transform:translateX(-50%);color:#111;background:#fff;padding:12px 22px;border-radius:32px;max-width:94%;z-index:3}
+[hidden]{display:none!important}
+body.drop:after{content:'松开，载入图片';position:fixed;inset:16px;border:1px dashed var(--gold);border-radius:24px;display:grid;place-items:center;background:#101014ec;color:white;font-size:30px;pointer-events:none}
+dialog{max-width:min(510px,94vw);padding:32px;background:#242528;border:1px solid #fff2;border-radius:26px;line-height:1.7}dialog::backdrop{background:#000b}dialog h2{margin-top:0}dialog p{color:#d0cfcd}dialog form{text-align:right}
+@media(max-width:800px){header{padding:12px 14px;height:68px}button{padding:10px}.set button{padding:10px 16px}header strong{font-size:18px}nav{gap:3px;flex-wrap:wrap}#line2{gap:3px;flex-wrap:wrap}footer{font-size:12px;gap:2px;flex-wrap:wrap}#stage{height:calc(100dvh - 295px)}#chips{order:-1;width:100%}}
+@media(max-width:500px){header strong{display:none}#line2{font-size:12px}#inspect{max-width:48%;height:auto}.set button{padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<header>
+ <div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffb676" d="M18 4a16 16 0 0 0 0 32Z"/><path fill="#e6ebf2" d="M22 4a16 16 0 0 1 0 32Z"/></svg><strong>Parallax</strong></div>
+ <div class="line"><button id="clear">清空</button><button id="source">选择两张图</button><button class="pale" id="save">导出 PNG</button></div>
+</header>
+<div id="stage">
+ <div id="frame" tabindex="0" aria-label="图片比较。拖动或左右键移动分割线，按住空格查看另一张。">
+  <canvas id="picture"></canvas><div id="hair"><span>↔</span></div>
+ </div>
+ <canvas id="inspect" width="464" height="296" hidden></canvas>
+ <button hidden id="start" class="pale">选择两张图，或拖到这里</button>
+</div>
+<nav><div class="set" aria-label="比较方式">
+ <button id="split">划动</button><button id="blend">叠加</button><button id="delta">差异</button><button id="flip">闪看</button>
+</div><button id="zoom">原始尺寸</button></nav>
+<div id="line2"><label id="control" hidden><span id="param"></span> <input type="range" id="level" min="0" max="100" value="50"> <span id="value"></span></label><span id="offset"></span><button id="reset">复位</button><button id="lens" aria-pressed="false">双放大镜</button></div>
+<div id="caption" role="status"></div>
+<footer>
+ <button id="demo">试用示例</button>
+ <div class="line" id="chips"><button id="picA"><b>A</b><span id="sizeA">添加图片</span></button><button id="swap" title="交换两张图片">⇄</button><button id="picB"><b>B</b><span id="sizeB">添加图片</span></button></div>
+ <button id="help">操作说明</button>
+</footer>
+<input id="pick" multiple type="file" hidden accept="image/png,image/jpeg,image/webp">
+<div id="notice" role="status" hidden></div>
+<dialog id="guide"><h2>把两个版本放在一起看。</h2>
+<p>同时拖进两张图，或按顺序粘贴。点底部 A 或 B 单独替换。原图按像素居中对齐，不拉伸。透明像素在白底上比较。</p>
+<p>在图上左右拖动，或按 ← → 调整分割线。「叠加」可让两张图半透明重合。按住空格切到另一张，松开恢复。按 1 到 4 更换模式。</p>
+<p>按住 Shift 用方向键移动 B，每次 1 像素；再加 Alt 每次移动 10 像素。移动后超出画布的部分会裁切。「复位」恢复居中。双放大镜显示同一位置的两组颜色。</p>
+<p>「差异」用橙色显示任一 RGB 通道绝对差超过阈值的像素。越亮表示差异越大。导出保存当前画布，包含分割线或差异标记，不含操作控件、放大镜和文件名。</p>
+<form method="dialog"><button class="pale">知道了</button></form></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),pic=$('picture'),frame=$('frame'),stage=$('stage'),lens=$('inspect'),modes=['split','blend','delta','flip']
+const bg='#fff',clamp=(v,l,h)=>Math.min(h,Math.max(v,l))
+let images=[null,null],planes=[],dx=0,dy=0,cut=.5,alpha=50,threshold=12,mode='split',full=false,pressed=false,zoomLens=false,demo=false
+let cache=null,busy=false,version=0,timer,slot=-1,moving=false,pending=0,active=0,focusPoint=null
+function canvas(w,h){const im=document.createElement('canvas');im.width=w;im.height=h;return im}
+function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,2900)}
+function landscape(late){
+ const w=1600,h=820,c=canvas(w,h),g=c.getContext('2d')
+ let seed=300,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const sky=g.createLinearGradient(0,0,0,h)
+ const hues=late?['#27255a','#705785','#e59486','#fcad64','#663349']:['#59769c','#87b7cf','#d4e4df','#eef0cf','#4b93ad']
+ ;[0,.26,.51,.666,1].forEach((v,i)=>sky.addColorStop(v,hues[i]));g.fillStyle=sky;g.fillRect(0,0,w,h)
+ function sun(x,y,r){const col=g.createRadialGradient(x,y,0,x,y,r*2.1);col.addColorStop(0,late?'#ffa66caa':'#fffde54d');col.addColorStop(1,'#ffffcc00');g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle=late?'#ffe390':'#fffde1';g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+ sun(800,374,154)
+ for(let i=0;i<5;i++){let offset=rand()*w
+  for(let j=0;j<12;j++){g.fillStyle='#ffecd00c';g.beginPath();g.ellipse(offset+rand()*180,75+i*70+rand()*14,100+rand()*300,1+rand()*3,0,0,Math.PI*2);g.fill()}}
+ for(let i=0;i<4;i++){g.fillStyle=(late?['#e08a77','#ab6263','#663c56','#372744']:['#b3cac4','#749dae','#467385','#1d495e'])[i]
+  g.beginPath();g.moveTo(0,h)
+  for(let x=0;x<=w;x++){let u=x/w;let y=465+33*i-210*Math.pow(Math.abs(u-.5)*2,2.4)+28*Math.sin(9*u+2*i)+23*Math.cos(17*u-i)+6*Math.cos(65*u+i)+2.5*Math.sin(270*u);g.lineTo(x,y)}
+  g.lineTo(w,h);g.fill()}
+ g.drawImage(c,0,288,w,266,0,554,w,266)
+ for(let j=0;j<266;j++){let y=554+j;g.drawImage(c,0,553-j,w,1,(rand()-.5)*12,y,w,1);g.fillStyle=late?'#49213c55':'#5790a366';g.fillRect(0,y,w,1)
+ g.fillStyle=late?'#ffc98083':'#fffad975';g.fillRect(800+(rand()-.6)*(110+j*.5),y,rand()*54,.8)}
+ for(let k=0;k<2;k++){g.fillStyle=late?['#27213f','#17172c'][k]:['#193d51','#102e40'][k]
+ g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x++){let u=k?w-x:x;g.lineTo(x,583+u*.44+9*Math.sin(u/39)+rand()*5)}g.lineTo(w,h);g.fill()}
+ let data=g.getImageData(0,0,w,h);for(let i=0;i<data.data.length;i+=4){let n=(rand()-.5)*8;for(let j=0;j<3;j++)data.data[i+j]+=n}g.putImageData(data,0,0)
+ return c
+}
+function fit(){
+ if(!images[0])return
+ const k=full?1:Math.min(stage.clientWidth/pic.width,stage.clientHeight/pic.height)
+ frame.style.width=pic.width*k+'px';frame.style.height=pic.height*k+'px'
+ stage.classList.toggle('large',full);$('zoom').textContent=full?'适应窗口':'原始尺寸'
+}
+function clearCache(){if(cache)cache.layer.width=1;cache=null}
+function align(){
+ const w=Math.max(...images.map(im=>im?.width||0)),h=Math.max(...images.map(im=>im?.height||0))
+ if(w*h>12500000||Math.max(w,h)>12000)throw Error('两张图合成画布过大，请缩小到 1250 万像素以内。')
+ clearCache()
+ for(const plane of planes)plane.width=1
+ planes=[]
+ if(!w){pic.width=1;pic.height=1;return}
+ pic.width=w;pic.height=h
+ for(let i=0;i<2;i++){let im=images[i]||images[0],c=canvas(w,h),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=bg;g.fillRect(0,0,w,h)
+ g.drawImage(im,Math.floor((w-im.width)/2)+(i?dx:0),Math.floor((h-im.height)/2)+(i?dy:0));planes.push(c)}
+}
+function difference(A,B,k){
+ const w=A.width,h=A.height,layer=canvas(w,h),g=layer.getContext('2d')
+ let count=0
+ for(let y=0;y<h;y+=128){const n=Math.min(h-y,128),a=A.getContext('2d').getImageData(0,y,w,n),b=B.getContext('2d').getImageData(0,y,w,n).data,v=a.data
+  for(let i=0;i<v.length;i+=4){
+   let d=Math.max(Math.abs(v[i]-b[i]),Math.abs(v[i+1]-b[i+1]),Math.abs(v[i+2]-b[i+2]))
+   if(d>k){
+    const f=Math.min(1,.44+(d-k)/275)
+    v[i]=255*f;v[i+1]=117*f;v[i+2]=51*f;count++
+   }
+   else{let l=28+((v[i]*2+v[i+1]*5+v[i+2])>>5);v[i]=l;v[i+1]=l+1;v[i+2]=l+4}
+  }
+  g.putImageData(a,0,y)
+ }
+ return {layer,count,threshold:k}
+}
+function render(){
+ const ok=!!images[1];frame.hidden=!images[0];$('start').hidden=!!images[0];$('save').disabled=!ok||busy
+ for(const id of [...modes,'swap','lens','reset','zoom'])$(id).disabled=!ok
+ $('hair').hidden=true;lens.hidden=true
+ for(let i=0;i<2;i++){const im=images[i];$(i?'sizeB':'sizeA').textContent=im?(demo?(i?'暮色':'晨雾'):im.width+' × '+im.height):'添加图片'}
+ $('control').hidden=!ok||!['blend','delta'].includes(mode);$('offset').textContent=dx||dy?'B  ('+dx+', '+dy+') px':''
+ for(const id of modes)$(id).setAttribute('aria-pressed',mode===id)
+ $('lens').setAttribute('aria-pressed',zoomLens)
+ if(!images[0]){$('caption').textContent='支持 PNG、JPEG 和 WebP · 仅在本机处理';return}
+ const g=pic.getContext('2d'),w=pic.width,h=pic.height
+ const chosen=pressed?(mode==='flip'&&active===1?0:1):active
+ let label=demo?'内置示例 · ':''
+ if(!ok){g.drawImage(planes[0],0,0);$('caption').textContent='已放入第一张图，再选一张作为 B';return}
+ if(pressed||mode==='flip'){g.drawImage(planes[chosen],0,0);label+=chosen?'B  ·  点击图片切换':'A  ·  点击图片切换'}
+ else if(mode==='split'){
+  const x=Math.round(cut*w);g.drawImage(planes[1],0,0);if(x)g.drawImage(planes[0],0,0,x,h,0,0,x,h)
+  $('hair').hidden=false;$('hair').style.left=(cut*100)+'%';label+='左右拖动比较 · 按住空格看 B'
+ }else if(mode==='blend'){
+  g.drawImage(planes[0],0,0);g.globalAlpha=alpha/100;g.drawImage(planes[1],0,0);g.globalAlpha=1;label+='Shift + 方向键微调 B 的位置'
+  $('param').textContent='B 的不透明度';$('level').max=100;$('level').value=alpha;$('value').textContent=alpha+'%'
+ }else{
+  if(!cache||cache.threshold!==threshold){clearCache();cache=difference(planes[0],planes[1],threshold)}
+  g.drawImage(cache.layer,0,0);label+=cache.count.toLocaleString()+' 个像素不同  ·  '+(cache.count*100/(w*h)).toFixed(3)+'%  ·  橙色表示差异'
+  $('param').textContent='阈值';$('level').max=255;$('level').value=threshold;$('value').textContent=threshold
+ }
+ $('caption').textContent=label
+ if(zoomLens&&focusPoint)inspect(...focusPoint)
+}
+function inspect(x,y){
+ if(!zoomLens||!images[1])return
+ x=clamp(x,0,pic.width-1);y=clamp(y,0,pic.height-1)
+ focusPoint=[x,y];const g=lens.getContext('2d');g.clearRect(0,0,464,296);g.imageSmoothingEnabled=false
+ lens.hidden=false
+ const stageBox=stage.getBoundingClientRect(),box=frame.getBoundingClientRect()
+ lens.style.left=stage.scrollLeft+(x*box.width/pic.width+box.x<stageBox.x+stageBox.width/2?Math.max(8,stage.clientWidth-248):16)+'px';lens.style.top=stage.scrollTop+16+'px'
+ for(let i=0;i<2;i++){const cx=119+i*226
+ g.drawImage(planes[i],x-8,y-8,17,17,cx-102,16,204,204)
+ const val=planes[i].getContext('2d').getImageData(x,y,1,1).data
+ g.strokeStyle='#000';g.lineWidth=5;g.strokeRect(cx-6,112,12,12);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(cx-6,112,12,12)
+ g.textAlign='center';g.font='22px monospace';g.fillStyle='#fff';g.fillText((i?'B ':'A ')+'#'+[...val.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),cx,252)}
+ g.font='17px monospace';g.fillStyle='#aaa';g.fillText(x+' , '+y,232,282)
+}
+function reset(){dx=dy=active=0;cut=.5;alpha=50;threshold=demo?78:12;full=pressed=zoomLens=false;focusPoint=null;align();fit();render()}
+function install(next,isDemo=false){
+ moving=false
+ const w=Math.max(...next.map(i=>i?.width||0)),h=Math.max(...next.map(i=>i?.height||0))
+ if(w*h>12500000||Math.max(w,h)>12000)throw Error('画布超过限制，请换小一些的图')
+ images.forEach(i=>{if(i&&!next.includes(i))i.close?.()});images=next;demo=isDemo;mode='split';reset()
+}
+function showDemo(){if(busy)return;install([landscape(false),landscape(true)],true)}
+function choose(n){slot=n;$('pick').click()}
+async function load(list,n=-1){
+ if(busy||!list.length)return
+ busy=true;const stamp=version,loaded=[];$('save').disabled=true
+ try{
+ for(const f of list.slice(0,n<0?2:1)){
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>32000000)throw Error('请选择 32 MB 以内的 PNG、JPEG 或 WebP')
+ loaded.push(await createImageBitmap(f))
+ }
+ if(stamp!==version)return
+ const next=n>=0?[...images]:(loaded.length===2||demo||images[1]?[null,null]:[...images])
+ if(n>=0)next[n]=loaded[0];else for(const im of loaded)next[next[0]?1:0]=im
+ if(!next[0])next.reverse()
+ install(next)
+ }catch(err){notice(err.message||'无法载入此图片')}
+ finally{loaded.forEach(im=>{if(!images.includes(im))im.close()});busy=false;render()}
+}
+$('pick').onchange=e=>{load([...e.target.files],slot);e.target.value=''}
+$('source').onclick=$('start').onclick=()=>choose(-1);$('picA').onclick=()=>choose(0);$('picB').onclick=()=>choose(1)
+$('clear').onclick=()=>{version++;install([null,null]);lens.getContext('2d').clearRect(0,0,464,296)}
+$('demo').onclick=showDemo;$('help').onclick=()=>$('guide').showModal()
+$('swap').onclick=()=>{images.reverse();demo=false;dx=-dx;dy=-dy;align();render()}
+$('reset').onclick=reset
+$('lens').onclick=()=>{zoomLens=!zoomLens;focusPoint=[pic.width>>1,pic.height>>1];render()}
+$('zoom').onclick=()=>{full=!full;fit();stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2}
+for(const name of modes)$(name).onclick=()=>{mode=name;active=0;render()}
+$('level').oninput=e=>{if(mode==='blend')alpha=+e.target.value;else threshold=+e.target.value;schedule()}
+function schedule(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render()})}
+function move(e){
+ if(!images[1])return
+ const b=frame.getBoundingClientRect(),p=clamp((e.clientX-b.x)/b.width,0,1)
+ if(moving&&mode==='split'){cut=p;schedule()}
+ if(moving&&mode==='blend'){alpha=Math.round(p*100);schedule()}
+ if(zoomLens)inspect(Math.floor(p*pic.width),Math.floor((e.clientY-b.y)*pic.height/b.height))
+}
+frame.onpointerdown=e=>{if(!images[1]||e.button!==0||busy)return;moving=true;frame.setPointerCapture(e.pointerId);if(mode==='flip'){active=1-active;render()}move(e)}
+frame.onpointermove=move;frame.onpointerup=e=>{move(e);moving=false};frame.onlostpointercapture=()=>moving=false
+stage.onscroll=()=>{if(zoomLens&&focusPoint)inspect(...focusPoint)};window.onresize=fit
+window.onkeydown=e=>{
+ if(busy||!images[1]||$('guide').open||e.metaKey||e.ctrlKey)return
+ if(e.code==='Space'&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){e.preventDefault();if(!pressed){pressed=true;render()}return}
+ if('1234'.includes(e.key)&&e.key.length===1){$(modes[parseInt(e.key)-1]).click();return}
+ if(!e.key.startsWith('Arrow')||e.target===$('level'))return
+ const x=(e.key==='ArrowRight')-(e.key==='ArrowLeft'),y=(e.key==='ArrowDown')-(e.key==='ArrowUp')
+ if(e.shiftKey){let k=e.altKey?10:1;dx=clamp(dx+x*k,-pic.width,pic.width);dy=clamp(dy+y*k,-pic.height,pic.height);align()}
+ else if(mode==='split')cut=clamp(cut+x*.01,0,1)
+ else if(mode==='blend')alpha=clamp(alpha+x,0,100)
+ else if(mode==='flip')active=x>0?1:0
+ else return
+ e.preventDefault();schedule()
+}
+function release(){if(pressed){pressed=false;render()}}
+window.onkeyup=e=>{if(e.code==='Space')release()};window.onblur=release
+window.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();load([...e.clipboardData.files])}}
+window.ondragover=e=>{e.preventDefault();document.body.classList.add('drop')}
+window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop')}
+window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');load([...e.dataTransfer.files])}
+function exportCanvas(){
+ const c=canvas(pic.width,pic.height),g=c.getContext('2d');render();g.drawImage(pic,0,0)
+ if(!pressed&&mode==='split'&&cut>0&&cut<1){const x=Math.round(cut*c.width);g.fillStyle='#ffffff';g.fillRect(x,0,Math.max(1,Math.round(c.width/1000)),c.height)}
+ return c
+}
+$('save').onclick=()=>{
+ if(busy||!images[1])return
+ const output=exportCanvas(),stamp=version
+ output.toBlob(blob=>{
+ if(version!==stamp)return
+ if(!blob){notice('图片太大，导出失败');return}
+ if(window.webkit?.messageHandlers?.savePNG||window.chrome?.webview){
+ const reader=new FileReader();reader.onload=()=>{const data=reader.result.split(',')[1]
+ if(window.webkit?.messageHandlers?.savePNG)window.webkit.messageHandlers.savePNG.postMessage(data)
+ else window.chrome.webview.postMessage(data)}
+ reader.readAsDataURL(blob);return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Parallax-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ },'image/png')
+}
+function selfTest(){
+ const a=canvas(480,300),b=canvas(480,300)
+ for(const im of [a,b]){const c=im.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,480,300)}
+ const g=b.getContext('2d');g.fillStyle='#111';g.fillRect(60,40,80,100)
+ install([a,b]);$('delta').click()
+ if(cache.count!==8000)throw Error('pixel count')
+ threshold=255;render();if(cache.count!==0)throw Error('threshold')
+ threshold=0;$('swap').click();if(cache.count!==8000)throw Error('swap')
+ dx=1;align();render();if(cache.count!==8000)throw Error('offset')
+ $('blend').click();$('split').click();$('lens').click();$('delta').click()
+ const output=exportCanvas();return output.getContext('2d').getImageData(80,90,1,1).data[0]===255&&cache.count===8000
+}
+showDemo()
+</script></html>
